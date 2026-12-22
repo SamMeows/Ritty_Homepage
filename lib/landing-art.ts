@@ -1,3 +1,4 @@
+import { conversationChapter } from './conversation-chapter'
 import { residentChapter } from './ritty-residents'
 import { homeEnglish, translateHomeMarkup } from './i18n/home-en'
 import { homeJapanese, translateHomeMarkupJapanese } from './i18n/home-ja'
@@ -7,11 +8,17 @@ import { lifePanelsMarkup } from './life-scenes'
 
 const icon = (name: string) => `<span class="world-icon icon-${name}" aria-hidden="true"></span>`
 
-export function decorateLandingMarkup(markup: string, locale: Locale = 'kr') {
+export function decorateLandingMarkup(markup: string, locale: Locale = 'kr', gameplay = false) {
   let result = markup
-  result = result.replace(/<section class="cat-world"[\s\S]*?<\/section>/, residentChapter())
-  result = result.replace(/(<a href="#meet-ritty" data-nav="meet-ritty"[^>]*>[\s\S]*?<\/a>)(<a href="#day" data-nav="day"[^>]*>[\s\S]*?<\/a>)/, '$2$1')
-  result = result.replace(/(<section class="cat-world"[\s\S]*?<\/section>)(\s*)(<section class="day-intro compact-life"[\s\S]*?<\/section>)/, '$3$2$1')
+  result = result.replace(/<section class="cat-world"[\s\S]*?<\/section>/, gameplay ? conversationChapter(locale) : residentChapter())
+  if (gameplay) {
+    result = result.replace('<a class="skip-link" href="#day">', '<a class="skip-link" href="#meet-ritty">')
+    result = result.replace(/<img id="life-preview-art"[^>]*>/,
+      '<video id="life-preview-art" class="scene-clip" muted loop playsinline preload="none" aria-labelledby="life-title" poster="/ritty/videos/harvest.webp" src="/ritty/videos/harvest.mp4"></video><button type="button" class="glass clip-toggle" aria-controls="life-preview-art" aria-label="배경 움직임 재생하기">▷</button>')
+  } else {
+    result = result.replace(/(<a href="#meet-ritty" data-nav="meet-ritty"[^>]*>[\s\S]*?<\/a>)(<a href="#day" data-nav="day"[^>]*>[\s\S]*?<\/a>)/, '$2$1')
+    result = result.replace(/(<section class="cat-world"[\s\S]*?<\/section>)(\s*)(<section class="day-intro compact-life"[\s\S]*?<\/section>)/, '$3$2$1')
+  }
   for (const [section, name] of [['home', 'home'], ['meet-ritty', 'paw'], ['day', 'garden'], ['news', 'letter']]) {
     result = result.replace(new RegExp(`(data-nav="${section}"[^>]*>)`), `$1${icon(name)}`)
   }
@@ -19,7 +26,8 @@ export function decorateLandingMarkup(markup: string, locale: Locale = 'kr') {
   result = result.replace('<div class="hero-shade"></div>', '<div class="hero-shade"></div><div class="hero-meteors" aria-hidden="true"><span class="shooting-star"></span><span class="shooting-star"></span><span class="shooting-star"></span></div>')
   result = result.replace('<div class="cat-world-heading">', '<img class="raster-charm resident-planet" src="/ritty/art/cat-planet-v2.webp" alt="" width="320" height="320" loading="lazy" aria-hidden="true"><div class="cat-world-heading">')
   // Keep the life scene itself as the focus; the unrelated floating cottage is omitted.
-  result = result.replace(/<div class="life-panel-copy"[^>]*>[\s\S]*?<\/div>/, '<div class="life-speech" id="life-speech" aria-live="polite"><span>리티</span><p id="life-dialogue">우와, 이거 네가 키운 거야?</p></div>' + lifePanelsMarkup())
+  const lifeSpeech = gameplay ? '' : '<div class="life-speech" id="life-speech" aria-live="polite"><span>리티</span><p id="life-dialogue">우와, 이거 네가 키운 거야?</p></div>'
+  result = result.replace(/<div class="life-panel-copy"[^>]*>[\s\S]*?<\/div>/, lifeSpeech + lifePanelsMarkup())
   result = result.replace(/<div class="life-controls">[\s\S]*?<\/div>/, `<div class="life-controls"><button type="button" class="life-arrow" data-life-step="-1" aria-label="이전 생활 장면">‹</button><div class="life-dots" role="group" aria-label="생활 장면 선택">${['텃밭', '요리', '집 꾸미기', '낚시', '마을'].map((name, i) => `<button type="button" data-life-slide="${i}" aria-label="${name} 장면 보기" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div><button type="button" class="life-arrow" data-life-step="1" aria-label="다음 생활 장면">›</button></div>`)
   result = result.replace('<div class="news-heading">', '<img class="world-decoration news-island" src="/ritty/art/cat-planet-v2.webp" alt="" width="320" height="320" loading="lazy" aria-hidden="true"><div class="news-heading">')
   result = result.replace('<h2 id="life-heading">', `<h2 id="life-heading">${icon('garden')}`)
@@ -66,7 +74,7 @@ export function mountLandingMotion(node: HTMLElement) {
   const targets: [string, string][] = [
     ['.cat-world-heading', 'left'], ['.cat-profile-copy', 'left'], ['.cat-portrait-stage', 'right'],
     ['.compact-life>h2', 'up'], ['.life-picker', 'right'], ['.news-heading', 'left'],
-    ['#news-feed', 'right'], ['.news-more', 'up'], ['.join-copy', 'left'], ['#registration-form', 'right'],
+    ['#news-feed', 'right'], ['.news-more', 'up'],
     ['.footer-socials', 'up'], ['.company-details', 'up'], ['.garden-island', 'left'], ['.news-island', 'right'],
   ]
   const observer = new IntersectionObserver(entries => {

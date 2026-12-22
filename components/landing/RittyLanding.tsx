@@ -8,7 +8,7 @@ import { newsPreviewMarkup } from '@/lib/news-preview'
 import { translateHomeMarkupJapanese } from '@/lib/i18n/home-ja'
 import { translateHomeMarkupChineseTraditional } from '@/lib/i18n/home-zh-tw'
 
-export default async function RittyLanding({ variant = 'cozy-life', locale = 'kr' }: { variant?: AdVariant; locale?: Locale }) {
+export default async function RittyLanding({ variant = 'cozy-life', locale = 'kr', gameplay = false }: { variant?: AdVariant; locale?: Locale; gameplay?: boolean }) {
   const config = adVariants[variant]
   const news = await getNews(undefined, locale)
   const original = await getDictionary(locale)
@@ -42,5 +42,5 @@ export default async function RittyLanding({ variant = 'cozy-life', locale = 'kr
     .replaceAll('https://project-meow.notion.site/1bd423ba89b680f4b37dcb1ec02aa36c?pvs=74', dict.links.privacy)
     .replaceAll('https://project-meow.notion.site/Privacy-Policy-1be423ba89b680218e81d5956212eade?pvs=74', dict.links.privacy)
     .replace(/(<a[^>]*href="(?:\/(?:kr|en|ja)\/privacy)"[^>]*>)[\s\S]*?<\/a>/g, '$1' + dict.footer.privacy + '</a>')
-  return <PreRegisterProvider dict={dict} locale={locale}><AdLanding markup={policyMarkup} news={news} newsPreview={newsPreviewMarkup(news, locale)} dict={dict} locale={locale} /></PreRegisterProvider>
+  return <PreRegisterProvider dict={dict} locale={locale}><AdLanding markup={policyMarkup} gameplay={gameplay} news={news} newsPreview={newsPreviewMarkup(news, locale)} dict={dict} locale={locale} /></PreRegisterProvider>
 }

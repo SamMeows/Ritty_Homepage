@@ -2,8 +2,9 @@ import { homeEnglish } from './home-en'
 import { translateMarkupCopy } from './translate-markup'
 
 const japanese: Record<string, string> = {
-  "Fishing by the lake": "湖畔で釣りを楽しもう",
-  "Celebrate a big catch with Ritty.": "リティと大きな魚が釣れました。",
+  'A cozy life<br>with <em>adorable cats</em>': 'かわいい猫たちと過ごす<br><em>癒やしの毎日</em>',
+  "Fishing with Ritty": "リティと楽しむ釣り",
+  "Cast a line with Ritty. Can you reel in a giant fish?": "リティと一緒に釣りを楽しもう。巨大な魚にも挑戦してみてね！",
   "A keeper and Ritty with a big fish on the dock": "桟橋で大きな魚を釣り上げた飼い主とリティ",
   "Friends around the village": "村で出会う友だち",
   "Meet new friends in the sunny village square.": "日差しの降りそそぐ広場で新しい友だちにご挨拶。",

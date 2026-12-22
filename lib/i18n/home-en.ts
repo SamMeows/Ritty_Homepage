@@ -2,8 +2,9 @@ import { translateMarkupCopy } from './translate-markup'
 
 // Shared by the server-rendered homepage and its interactive scene controls.
 export const homeEnglish: Record<string, string> = {
-  "호숫가에서 낚시하는 날": "Fishing by the lake",
-  "리티와 함께 커다란 물고기를 낚았어요.": "Celebrate a big catch with Ritty.",
+  '귀여운 고양이들과<br>함께하는 <em>힐링 라이프</em>': 'A cozy life<br>with <em>adorable cats</em>',
+  "리티와 함께 즐기는 낚시": "Fishing with Ritty",
+  "리티와 함께 낚시를 즐겨요. 대왕 물고기에도 도전해보세요!": "Cast a line with Ritty. Can you reel in a giant fish?",
   "부두에서 큰 물고기를 들어 올린 집사와 리티": "A keeper and Ritty with a big fish on the dock",
   "마을에서 만나는 친구들": "Friends around the village",
   "햇살 가득한 광장에서 새로운 친구와 인사해요.": "Meet new friends in the sunny village square.",

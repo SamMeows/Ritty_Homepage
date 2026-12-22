@@ -43,10 +43,20 @@ const { decorateLandingMarkup } = load('lib/landing-art.ts')
 const { homeMarkup } = load('lib/home-markup.ts')
 const { lifeScenes } = load('lib/life-scenes.ts')
 const { homeEnglish } = load('lib/i18n/home-en.ts')
-for (const locale of ['kr', 'en']) {
-  const html = decorateLandingMarkup(homeMarkup, locale)
-  assert.equal((html.match(/data-life-copy=/g) || []).length, 4)
-  assert.equal((html.match(/data-life-copy="[^"]+" hidden/g) || []).length, 3)
+assert.equal(lifeScenes.length, 5)
+for (const name of ['friends', 'friends-portrait', ...lifeScenes.map(([name]) => name)]) {
+  for (const ext of ['mp4', 'webp']) assert(fs.statSync(`public/ritty/videos/${name}.${ext}`).size > 0)
+}
+for (const locale of ['kr', 'en', 'ja', 'zh-tw']) {
+  const html = decorateLandingMarkup(homeMarkup, locale, true)
+  assert.equal((html.match(/data-life-copy=/g) || []).length, lifeScenes.length)
+  assert.equal((html.match(/data-life-copy="[^"]+" hidden/g) || []).length, lifeScenes.length - 1)
+  assert.equal((html.match(/class="scene-clip"/g) || []).length, 2)
+  assert.equal((html.match(/data-start="/g) || []).length, 3)
+  assert(!html.includes('id="life-speech"'))
+  const ad = decorateLandingMarkup(homeMarkup, locale)
+  assert(ad.includes('id="resident-data"') && ad.includes('id="life-speech"'))
+  if (locale !== 'kr' && locale !== 'en') continue
   for (const [, , title, description] of lifeScenes) {
     assert(html.includes(locale === 'en' ? homeEnglish[title] : title))
     assert(html.includes(locale === 'en' ? homeEnglish[description] : description))
@@ -58,4 +68,4 @@ assert.equal(article.dateModified, '2026-10-24T07:00:00.000Z')
 assert.equal(article.publisher.name, '삼냥이즈')
 assert.equal(article.about.name, '리티 Ritty')
 assert(!('dateModified' in newsStructuredData(items[0], '소개')['@graph'][0]))
-console.log('Passed: identical initial news HTML in both languages and all feed states; safe CMS escaping; four real server-rendered slide panels; accurate article metadata.')
+console.log('Passed: news HTML parity, CMS escaping, five life scenes, homepage videos, ad layouts and article metadata.')

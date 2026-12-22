@@ -119,7 +119,7 @@ export default async function LandingPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLdWebsite) }}
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLdPage) }} />
-      <RittyLanding locale={locale} />
+      <RittyLanding locale={locale} gameplay />
     </>
   )
 }

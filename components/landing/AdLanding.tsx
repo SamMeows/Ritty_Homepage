@@ -3,6 +3,7 @@
 import '@/components/landing/ad-site.css'
 import '@/components/landing/world-patterns.css'
 import './winter-hero.css'
+import './gameplay.css'
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useState, useMemo } from 'react'
@@ -18,22 +19,28 @@ import { trackRegistrationFunnel } from '@/lib/analytics'
 import { captureAttribution } from '@/lib/attribution'
 import { decorateLandingMarkup, mountLandingMotion } from '@/lib/landing-art'
 
-export default function AdLanding({ markup, news, newsPreview = '', dict, locale = 'kr' }: { markup: string; news:NewsPage; newsPreview?:string; dict:Dictionary; locale?: Locale }) {
+export default function AdLanding({ markup, news, newsPreview = '', dict, locale = 'kr', gameplay = false }: { markup: string; news:NewsPage; newsPreview?:string; dict:Dictionary; locale?: Locale; gameplay?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const measuredPath = useRef<string | null>(null)
   const [newsTarget,setNewsTarget]=useState<Element|null>(null)
   const [toolsTarget,setToolsTarget]=useState<Element|null>(null)
   const [formTarget,setFormTarget]=useState<Element|null>(null)
-  const staticMarkup=useMemo(()=><div ref={ref} dangerouslySetInnerHTML={{__html:decorateLandingMarkup(markup, locale).replace('<div id="news-feed"></div>', () => `<div id="news-feed">${newsPreview}</div>`)}}/>,[markup, locale, newsPreview])
+  const staticMarkup = useMemo(() => {
+    const content = decorateLandingMarkup(markup, locale, gameplay)
+    return <div ref={ref} dangerouslySetInnerHTML={{ __html: content.replace('<div id="news-feed"></div>', () => `<div id="news-feed">${newsPreview}</div>`) }} />
+  }, [markup, locale, newsPreview, gameplay])
   const { openPreRegister } = usePreRegister()
   // Replace the server preview with the identical interactive component before
   // painting. Without JavaScript, the real article links remain available.
   useLayoutEffect(() => {
-    const target = ref.current?.querySelector('#news-feed')
-    if (!target) return
-    target.replaceChildren()
+    // Rebind every portal whenever the landing HTML is replaced.
+    const node = ref.current!
+    setFormTarget(node.querySelector('#registration-form'))
+    setToolsTarget(node.querySelector('#header-tools'))
+    const target = node.querySelector('#news-feed')
+    target?.replaceChildren()
     setNewsTarget(target)
-  }, [markup, locale, newsPreview])
+  }, [staticMarkup])
   useEffect(() => {
     try { captureAttribution() } catch { /* Optional attribution. */ }
     if (measuredPath.current !== window.location.pathname) {
@@ -55,8 +62,6 @@ export default function AdLanding({ markup, news, newsPreview = '', dict, locale
         button.after(note)
       }
     })
-    setToolsTarget(node.querySelector('#header-tools'))
-    setFormTarget(node.querySelector('#registration-form'))
     const disposeMotion = mountLandingMotion(node)
     const open = (event: MouseEvent) => {
       if ((event.target as Element).closest('[data-register]')) {
@@ -66,7 +71,7 @@ export default function AdLanding({ markup, news, newsPreview = '', dict, locale
     }
     node.addEventListener('click', open)
     const script = document.createElement('script')
-    script.src = '/ritty/site.js?v=20261116-five-life-scenes'
+    script.src = '/ritty/site.js?v=20261222-fishing'
     node.appendChild(script)
     return () => {
       disposeMotion()
@@ -74,6 +79,6 @@ export default function AdLanding({ markup, news, newsPreview = '', dict, locale
       const root = node.querySelector<HTMLElement>('.ritty-site')
       if (root) delete root.dataset.interactiveReady
     }
-  }, [openPreRegister, markup, locale])
+  }, [openPreRegister, staticMarkup, locale])
   return <>{staticMarkup}{newsTarget&&createPortal(<NewsFeed initial={news} locale={locale}/>,newsTarget)}{toolsTarget&&createPortal(<><MusicToggle ariaLabel={dict.aria.toggleMusic}/><LanguageDropdown currentLocale={locale} ariaLabel={dict.aria.changeLanguage}/></>,toolsTarget)}{formTarget&&createPortal(<PreRegisterModal dict={dict} locale={locale} inline onClose={()=>{}}/>,formTarget)}</>
 }

@@ -2,8 +2,9 @@ import { homeEnglish } from './home-en'
 import { translateMarkupCopy } from './translate-markup'
 
 const chinese: Record<string, string> = {
-  "Fishing by the lake": "在湖邊釣魚",
-  "Celebrate a big catch with Ritty.": "和 Ritty 一起釣到大魚了。",
+  'A cozy life<br>with <em>adorable cats</em>': '和可愛的貓咪一起<br>享受<em>療癒生活</em>',
+  "Fishing with Ritty": "和 Ritty 一起釣魚",
+  "Cast a line with Ritty. Can you reel in a giant fish?": "和 Ritty 一起享受釣魚的樂趣，挑戰釣起巨無霸大魚吧！",
   "A keeper and Ritty with a big fish on the dock": "主人和 Ritty 在碼頭釣到大魚",
   "Friends around the village": "在村莊遇見朋友",
   "Meet new friends in the sunny village square.": "在陽光灑落的廣場向新朋友打招呼。",
